@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Hacking</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+        body{background:#111;color:#fff;padding:20px}
+        .container{max-width:700px;margin:0 auto;background:#1a1a1a;padding:25px;border-radius:15px;box-shadow:0 0 15px #00ff8844}
+        h1{text-align:center;color:#00ff88;margin-bottom:20px}
+        .chat-box{height:350px;overflow-y:auto;background:#0f0f0f;padding:15px;border-radius:10px;margin-bottom:15px}
+        .user{background:#2266ff;padding:10px;border-radius:8px;margin:8px 0;text-align:left}
+        .bot{background:#00aa66;padding:10px;border-radius:8px;margin:8px 0;text-align:right}
+        input{width:75%;padding:12px;border-radius:8px;border:none;font-size:16px}
+        button{width:22%;padding:12px;border-radius:8px;border:none;background:#00ff88;color:#000;font-weight:bold;font-size:16px;cursor:pointer}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Learn Hacking</h1>
+        <div class="chat-box" id="chat">
+            <div class="bot">أهلاً بك يا بطل! أنا مساعدك في الأمن السيبراني، اطرح علي أي سؤال!</div>
+        </div>
+        <input type="text" id="msg" placeholder="اكتب رسالتك هنا...">
+        <button onclick="send()">إرسال</button>
+    </div>
+
+<script>
+function send(){
+    let m = document.getElementById('msg').value;
+    if(!m) return;
+    let chat = document.getElementById('chat');
+    chat.innerHTML += `<div class="user">${m}</div>`;
+    document.getElementById('msg').value = '';
+
+    let reply = '';
+    if(m.includes('افحص') || m.includes('مسح')){
+        reply = 'تمام يا بطل، سأستخدم أداة الفحص المناسبة مثل Nikto أو Nmap، وسأقوم بإحضار التقرير لك في أقرب وقت! تذكر: الفحص فقط على أجهزتك ومواقعك الخاصة فقط ✅';
+    }else if(m.includes('ثغرة') || m.includes('أصلح') || m.includes('أسد')){
+        reply = 'سأشرح لك الثغرة بالتفصيل، وسأعطيك الخطوات الكاملة للإصلاح، وأنت من تقرر التنفيذ، هذا هو الأمن المسؤول 🛡️';
+    }else{
+        reply = 'أنا هنا يا بطل، اسألني عن أي شيء في عالم الأمن السيبراني، وسأساعدك بكل سرور 💛';
+    }
+    chat.innerHTML += `<div class="bot">${reply}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
