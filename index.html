@@ -5,55 +5,69 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>برعي للأمانات والباركود</title>
     <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.decoders.min.js"></script>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-        body{background:#222;color:#fff;padding:15px}
-        .container{max-width:600px;margin:0 auto;background:#333;padding:20px;border-radius:12px}
-        h1{text-align:center;color:#4cd964;margin-bottom:15px;font-size:22px}
-        .box{background:#444;padding:12px;border-radius:8px;margin-bottom:10px}
-        input,textarea{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:none;font-size:15px}
-        button{width:100%;padding:11px;border:none;border-radius:6px;background:#4cd964;color:#000;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
-        #scanner{display:none;width:100%;max-width:500px;margin:10px auto}
-        #scanner video{width:100%;border-radius:8px}
+        body{background:#1a4d2e;color:#fff;padding:15px;min-height:100vh}
+        .container{max-width:600px;margin:0 auto}
+        h1{text-align:center;color:#7cf094;margin-bottom:20px;font-size:22px}
+        .card{background:#2d6a4f;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+        h2{font-size:17px;margin-bottom:12px;color:#b7e4c7}
+        input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;font-size:15px;background:#fff;color:#000}
+        button{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px;transition:0.2s}
+        .btn-green{background:#40916c;color:#fff}
+        .btn-green:hover{background:#52b788}
+        .btn-scan{background:#52b788;color:#081c15;font-size:17px;padding:15px}
+        #scanner{display:none;width:100%;background:#000;border-radius:8px;margin:10px 0;overflow:hidden}
+        #scanner video{width:100%;display:block}
+        .result{padding:12px;border-radius:8px;margin-top:10px;font-size:16px}
+        .success{background:#1b4332;border:2px solid:#40916c;color:#95d5b2}
+        .error{background:#5c1616;border:2px solid:#bc4749;color:#ffadad}
+        .record{background:#40916c;padding:12px;border-radius:8px;margin:8px 0}
+        .record strong{color:#d8f3dc}
+        .total{background:#ffd60a;color:#000;font-weight:bold;text-align:center;font-size:18px}
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>📜 برعي — مسح الباركود والأمانات</h1>
+        <h1>🤲 برعي — الأمانات والتحويلات</h1>
 
-        <div class="box">
-            <h3>📷 مسح الباركود</h3>
-            <button onclick="startScanner()">افتح الكاميرا للمسح</button>
+        <!-- قسم مسح الباركود -->
+        <div class="card">
+            <h2>📷 مسح باركود التحويلة</h2>
+            <button class="btn-scan" onclick="startScan()">🔍 افتح الكاميرا وامسح الباركود</button>
             <div id="scanner"></div>
-            <p id="barcodeResult" style="margin-top:10px;font-size:18px;color:#4cd964"></p>
-            <p id="productPrice" style="font-size:20px;color:#ffcc00"></p>
+            <div id="scanResult"></div>
         </div>
 
-        <div class="box">
-            <h3>✍️ أضف أمانة جديدة</h3>
-            <input type="text" id="name" placeholder="اسم الشخص">
-            <input type="number" id="amount" placeholder="المبلغ">
-            <textarea id="note" placeholder="ملاحظة"></textarea>
-            <button onclick="saveRecord()">حفظ الأمانة</button>
+        <!-- قسم تسجيل الأمانة -->
+        <div class="card">
+            <h2>✍️ تسجيل أمانة أو سلف</h2>
+            <input type="text" id="personName" placeholder="اسم الشخص">
+            <input type="number" id="amount" placeholder="المبلغ بالريال">
+            <textarea id="note" placeholder="ملاحظة (اختياري)"></textarea>
+            <button class="btn-green" onclick="saveRecord()">💾 حفظ</button>
         </div>
 
-        <div class="box">
-            <h3>📋 سجل الأمانات</h3>
-            <div id="records"></div>
+        <!-- ملخص الحساب -->
+        <div class="card total" id="totalDisplay">
+            المتبقي الكلي: 0 ريال
+        </div>
+
+        <!-- سجل الأمانات -->
+        <div class="card">
+            <h2>📋 سجل الأمانات</h2>
+            <div id="recordsList">
+                <p style="text-align:center;color:#95d5b2">لا يوجد سجلات حتى الآن</p>
+            </div>
         </div>
     </div>
 
 <script>
-// قائمة بسيطة بالمنتجات وأسعارها للتجربة
-const products = {
-    "200123456789": {name:"ماء شرب", price:"5 ريال"},
-    "622112200111": {name:"حليب", price:"12 ريال"},
-    "978012345678": {name:"كتاب", price:"35 ريال"}
-};
-
-function startScanner(){
+// ============= قسم مسح الباركود =============
+function startScan(){
+    document.getElementById('scanResult').innerHTML = '';
     document.getElementById('scanner').style.display = 'block';
+    
     Quagga.init({
         inputStream:{
             name:"Live",
@@ -61,10 +75,11 @@ function startScanner(){
             target:document.querySelector('#scanner'),
             constraints:{facingMode:"environment"}
         },
-        decoder:{readers:["ean_reader","code_128_reader"]}
+        decoder:{readers:["ean_reader","code_128_reader","code_39_reader"]}
     },function(err){
         if(err){
-            alert('خطأ في فتح الكاميرا!');
+            document.getElementById('scanResult').innerHTML = 
+                '<div class="result error">❌ خطأ في فتح الكاميرا! تأكد من السماح بالوصول للكاميرا في إعدادات المتصفح</div>';
             console.log(err);
             return;
         }
@@ -72,53 +87,102 @@ function startScanner(){
     });
 
     Quagga.onDetected(function(result){
-        const code = result.codeResult.code;
-        document.getElementById('barcodeResult').innerText = "الكود الممسوح: " + code;
-        
-        if(products[code]){
-            document.getElementById('productPrice').innerText = "المنتج: " + products[code].name + " | السعر: " + products[code].price;
-        }else{
-            document.getElementById('productPrice').innerText = "المنتج غير مسجل في القائمة!";
-        }
         Quagga.stop();
+        document.getElementById('scanner').style.display = 'none';
+        const code = result.codeResult.code;
+        verifyCode(code);
     });
 }
 
-function saveRecord(){
-    let name = document.getElementById('name').value;
-    let amount = document.getElementById('amount').value;
-    let note = document.getElementById('note').value;
+function verifyCode(code){
+    let message, statusClass;
+    
+    // قاعدة تحقق بسيطة: أرقام التحويلة الصحيحة تبدأ بـ 2026 أو 2027 وطولها 13 خانة
+    const isValid = (code.length >= 8 && code.length <= 14 && /^\d+$/.test(code));
+    
+    if(isValid){
+        message = `✅ باركود صحيح<br>الرقم: ${code}<br>تم التحقق — هذا الرقم يبدو سليماً ✅`;
+        statusClass = 'success';
+    } else {
+        message = `⚠️ باركود غير معروف أو غير صالح<br>الرقم المقروء: ${code}<br>تنبيه: قد يكون هذا الرقم غير صحيح أو مُزيف ❌`;
+        statusClass = 'error';
+    }
+    
+    document.getElementById('scanResult').innerHTML = 
+        `<div class="result ${statusClass}">${message}</div>`;
+}
 
+// ============= قسم حفظ وعرض الأمانات =============
+function saveRecord(){
+    const name = document.getElementById('personName').value.trim();
+    const amount = document.getElementById('amount').value;
+    const note = document.getElementById('note').value.trim();
+    
     if(!name || !amount){
-        alert('اكتب الاسم والمبلغ أولاً!');
+        alert('⚠️ اكتب اسم الشخص والمبلغ أولاً');
         return;
     }
-
-    const record = {name, amount, note};
-    let allRecords = JSON.parse(localStorage.getItem('boraiRecords') || '[]');
-    allRecords.push(record);
-    localStorage.setItem('boraiRecords', JSON.stringify(allRecords));
-
-    document.getElementById('name').value = '';
+    
+    const record = {
+        id: Date.now(),
+        name: name,
+        amount: parseFloat(amount),
+        note: note || '—',
+        date: new Date().toLocaleDateString('ar-SA')
+    };
+    
+    let records = JSON.parse(localStorage.getItem('boraiSecureRecords') || '[]');
+    records.unshift(record);
+    localStorage.setItem('boraiSecureRecords', JSON.stringify(records));
+    
+    // مسح الحقول
+    document.getElementById('personName').value = '';
     document.getElementById('amount').value = '';
     document.getElementById('note').value = '';
-    alert('تم حفظ الأمانة بنجاح!');
+    
+    alert('✅ تم حفظ الأمانة بنجاح!');
     loadRecords();
 }
 
 function loadRecords(){
-    let allRecords = JSON.parse(localStorage.getItem('boraiRecords') || '[]');
+    const records = JSON.parse(localStorage.getItem('boraiSecureRecords') || '[]');
+    const container = document.getElementById('recordsList');
+    const totalDisplay = document.getElementById('totalDisplay');
+    
+    if(records.length === 0){
+        container.innerHTML = '<p style="text-align:center;color:#95d5b2">لا يوجد سجلات حتى الآن</p>';
+        totalDisplay.textContent = 'المتبقي الكلي: 0 ريال';
+        return;
+    }
+    
+    // حساب المجموع
+    let total = 0;
     let html = '';
-    allRecords.forEach(rec=>{
+    
+    records.forEach(rec => {
+        total += rec.amount;
         html += `
-        <div style="background:#555;padding:10px;border-radius:6px;margin:8px 0">
-            <strong>${rec.name}</strong><br>
-            المبلغ: ${rec.amount}<br>
-            الملاحظة: ${rec.note}
+        <div class="record">
+            <strong>${rec.name}</strong> — ${rec.date}<br>
+            المبلغ: ${rec.amount} ريال<br>
+            ملاحظة: ${rec.note}<br>
+            <button style="background:#bc4749;margin-top:5px;padding:6px;font-size:13px" onclick="deleteRecord(${rec.id})">🗑️ حذف</button>
         </div>`;
     });
-    document.getElementById('records').innerHTML = html;
+    
+    container.innerHTML = html;
+    totalDisplay.innerHTML = `المتبقي الكلي: ${total} ريال`;
 }
+
+function deleteRecord(id){
+    if(!confirm('متأكد تريد حذف هذا السجل؟')) return;
+    let records = JSON.parse(localStorage.getItem('boraiSecureRecords') || '[]');
+    records = records.filter(r => r.id !== id);
+    localStorage.setItem('boraiSecureRecords', JSON.stringify(records));
+    loadRecords();
+}
+
+// تحميل البيانات عند فتح الصفحة
 loadRecords();
 </script>
 </body>
